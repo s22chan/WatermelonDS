@@ -318,6 +318,7 @@ private:
 
         VkRenderPass renderPass = VK_NULL_HANDLE;
         VkPipeline composedPipeline = VK_NULL_HANDLE;
+        VkPipeline copyPipeline = VK_NULL_HANDLE;
         VkCommandPool commandPool = VK_NULL_HANDLE;
         VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
         VkFence inFlightFence = VK_NULL_HANDLE;
@@ -537,6 +538,7 @@ private:
     std::size_t surfacePipelineCacheSavedBytes = 0;
     VkShaderModule vertexShaderModule = VK_NULL_HANDLE;
     VkShaderModule composedFragmentShaderModule = VK_NULL_HANDLE;
+    VkShaderModule copyFragmentShaderModule = VK_NULL_HANDLE;
     VkSampler nearestSampler = VK_NULL_HANDLE;
     VkSampler linearSampler = VK_NULL_HANDLE;
 

@@ -13,6 +13,7 @@
 #include "VulkanDispatch.h"
 #include "VulkanOutput.h"
 #include "VulkanSurfacePresenterFragmentShaderData.h"
+#include "VulkanSurfacePresenterCopyFragmentShaderData.h"
 #include "VulkanSurfacePresenterVertexShaderData.h"
 #include "renderer/RetroArchOutputScale.h"
 
@@ -954,6 +955,12 @@ bool VulkanSurfacePresenter::createCommonResources()
             &composedFragmentShaderModule))
         return false;
 
+    if (!createShaderModule(
+            melonDS_android_vulkan_surface_presenter_copy_frag_spv,
+            melonDS_android_vulkan_surface_presenter_copy_frag_spv_len,
+            &copyFragmentShaderModule))
+        return false;
+
     auto createSampler = [&](VkFilter filter, VkSampler* sampler) -> bool {
         VkSamplerCreateInfo samplerInfo{};
         samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
@@ -1009,6 +1016,12 @@ void VulkanSurfacePresenter::destroyCommonResources()
     {
         vkDestroyShaderModule(device, composedFragmentShaderModule, nullptr);
         composedFragmentShaderModule = VK_NULL_HANDLE;
+    }
+
+    if (copyFragmentShaderModule != VK_NULL_HANDLE)
+    {
+        vkDestroyShaderModule(device, copyFragmentShaderModule, nullptr);
+        copyFragmentShaderModule = VK_NULL_HANDLE;
     }
 
     if (pipelineLayout != VK_NULL_HANDLE)
@@ -3161,7 +3174,7 @@ bool VulkanSurfacePresenter::ensureSwapchain(SurfaceState& surfaceState)
     const u64 a1PipelineStartNs = PerfNowNs();
 
     ensureSurfacePipelineCache();
-    const VkResult createPipelineResult = vkCreateGraphicsPipelines(
+    VkResult createPipelineResult = vkCreateGraphicsPipelines(
         device,
         surfacePipelineCache,
         1,
@@ -3169,6 +3182,18 @@ bool VulkanSurfacePresenter::ensureSwapchain(SurfaceState& surfaceState)
         nullptr,
         &surfaceState.composedPipeline
     );
+    if (createPipelineResult == VK_SUCCESS)
+    {
+        shaderStages[1].module = copyFragmentShaderModule;
+        createPipelineResult = vkCreateGraphicsPipelines(
+            device,
+            surfacePipelineCache,
+            1,
+            &pipelineInfo,
+            nullptr,
+            &surfaceState.copyPipeline
+        );
+    }
     if (createPipelineResult != VK_SUCCESS)
         return failSwapchainConfig("vkCreateGraphicsPipelines", createPipelineResult);
     saveSurfacePipelineCache();
@@ -3250,6 +3275,12 @@ void VulkanSurfacePresenter::destroySwapchain(SurfaceState& surfaceState)
     {
         vkDestroyPipeline(device, surfaceState.composedPipeline, nullptr);
         surfaceState.composedPipeline = VK_NULL_HANDLE;
+    }
+
+    if (surfaceState.copyPipeline != VK_NULL_HANDLE)
+    {
+        vkDestroyPipeline(device, surfaceState.copyPipeline, nullptr);
+        surfaceState.copyPipeline = VK_NULL_HANDLE;
     }
 
     if (surfaceState.renderPass != VK_NULL_HANDLE)
@@ -5563,11 +5594,6 @@ bool VulkanSurfacePresenter::recordSurfaceCommands(
 
     vkCmdBeginRenderPass(surfaceState.commandBuffer, &renderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
 
-    vkCmdBindPipeline(
-        surfaceState.commandBuffer,
-        VK_PIPELINE_BIND_POINT_GRAPHICS,
-        surfaceState.composedPipeline);
-
     VkViewport viewport{};
     viewport.x = 0.0f;
     viewport.y = static_cast<float>(surfaceState.extent.height);
@@ -5626,6 +5652,13 @@ bool VulkanSurfacePresenter::recordSurfaceCommands(
     {
         if (drawCall.drawMode < presenterDrawModeCounts.size())
             presenterDrawModeCounts[drawCall.drawMode]++;
+        const bool copyOnly = drawCall.drawMode == kDrawModeBackground
+            || drawCall.drawMode == kDrawModeCompositeFrame
+            || drawCall.drawMode == kDrawModeRetroArchCompositeFrame;
+        vkCmdBindPipeline(
+            surfaceState.commandBuffer,
+            VK_PIPELINE_BIND_POINT_GRAPHICS,
+            copyOnly ? surfaceState.copyPipeline : surfaceState.composedPipeline);
         vkCmdBindDescriptorSets(
             surfaceState.commandBuffer,
             VK_PIPELINE_BIND_POINT_GRAPHICS,

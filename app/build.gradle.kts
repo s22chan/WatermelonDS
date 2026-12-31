@@ -178,6 +178,7 @@ val vulkanShaderSources = listOf(
     rootProject.file("app/src/main/cpp/renderer/VulkanCompositorShader.comp"),
     rootProject.file("app/src/main/cpp/renderer/VulkanSurfacePresenter.vert"),
     rootProject.file("app/src/main/cpp/renderer/VulkanSurfacePresenter.frag"),
+    rootProject.file("app/src/main/cpp/renderer/VulkanSurfacePresenterCopy.frag"),
 )
 
 val vulkanShaderHeaders = listOf(
@@ -210,6 +211,7 @@ val vulkanShaderHeaders = listOf(
     rootProject.file("app/src/main/cpp/renderer/VulkanCompositorShaderData.h"),
     rootProject.file("app/src/main/cpp/renderer/VulkanSurfacePresenterVertexShaderData.h"),
     rootProject.file("app/src/main/cpp/renderer/VulkanSurfacePresenterFragmentShaderData.h"),
+    rootProject.file("app/src/main/cpp/renderer/VulkanSurfacePresenterCopyFragmentShaderData.h"),
 )
 
 val regenerateVulkanSpirv by tasks.registering(Exec::class) {

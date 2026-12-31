@@ -459,6 +459,12 @@ generate_header \
   "melonDS_android_vulkan_surface_presenter_frag_spv" \
   "$ROOT_DIR/app/src/main/cpp/renderer/VulkanSurfacePresenterFragmentShaderData.h"
 
+generate_header \
+  "$ROOT_DIR/app/src/main/cpp/renderer/VulkanSurfacePresenterCopy.frag" \
+  "frag" \
+  "melonDS_android_vulkan_surface_presenter_copy_frag_spv" \
+  "$ROOT_DIR/app/src/main/cpp/renderer/VulkanSurfacePresenterCopyFragmentShaderData.h"
+
 if [[ "$MODE" == "check" ]]; then
   echo "Vulkan SPIR-V headers are up to date."
 fi

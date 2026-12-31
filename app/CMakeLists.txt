@@ -72,6 +72,7 @@ set(VULKAN_SHADER_SOURCES
         "${ANDROID_CPP_DIR}/renderer/VulkanRenderer3dNativeProjectionShader.comp"
         "${ANDROID_CPP_DIR}/renderer/VulkanSurfacePresenter.vert"
         "${ANDROID_CPP_DIR}/renderer/VulkanSurfacePresenter.frag"
+        "${ANDROID_CPP_DIR}/renderer/VulkanSurfacePresenterCopy.frag"
 )
 
 set(VULKAN_SHADER_HEADERS
@@ -98,6 +99,7 @@ set(VULKAN_SHADER_HEADERS
         "${ANDROID_CPP_DIR}/renderer/VulkanRenderer3dNativeProjectionShaderData.h"
         "${ANDROID_CPP_DIR}/renderer/VulkanSurfacePresenterVertexShaderData.h"
         "${ANDROID_CPP_DIR}/renderer/VulkanSurfacePresenterFragmentShaderData.h"
+        "${ANDROID_CPP_DIR}/renderer/VulkanSurfacePresenterCopyFragmentShaderData.h"
 )
 
 if (CMAKE_HOST_WIN32)
